@@ -1,24 +1,42 @@
-# 1Relay
+# 1Relay – Ausgangstest mit WLAN-OTA
 
-Relais-Testsketch mit WLAN und OTA.
+## Funktion
 
-## Beispiele in diesem Zweig
+Ein Testsketch, der GPIO26, GPIO27 und GPIO16 in einer festen Schleife schaltet.
+Über WLAN lassen sich anschließend Firmware-Updates mit ArduinoOTA einspielen.
+Die konkrete Zuordnung zu Relais hängt von der angeschlossenen Platine ab.
 
-- `sketches/relay_test/relay_test.ino`
+| Phase | GPIO26 | GPIO27 | GPIO16 | Dauer |
+|---|---|---|---|---|
+| 1 | HIGH | LOW | HIGH | 1 s |
+| 2 | LOW | HIGH | LOW | 1 s |
+| 3 | LOW | LOW | LOW | 0,1 s |
+
+## Hardware
+
+- ESP32-Board mit zugänglichen GPIO26, GPIO27 und GPIO16.
+- Passendes Relaisboard mit Treiberstufen für 3,3-V-Steuersignale oder LEDs
+  mit Vorwiderständen zum Beobachten der Ausgänge.
+- Zur Relaisplatine passende Stromversorgung, gemeinsame Signalmasse und
+  USB-Datenkabel für das erste Aufspielen.
+- WLAN für OTA-Updates.
 
 ## Einrichtung
 
-1. Den gewünschten Sketch unter `sketches/` öffnen. Ordner- und Sketchname passen zusammen.
-2. Benötigte Bibliotheken installieren: ESP32-Arduino-Core 2.0.17 für die vorhandenen ESP-NOW-Callbacks; je nach Sketch TFT_eSPI, Adafruit GFX/SSD1306, LoRa oder TelnetStream.
-3. Vorhandene `device_config.example.h` bzw. `credentials.example.h` neben dem Sketch auf den Namen ohne `.example` kopieren und ausschließlich lokal ausfüllen.
-4. Bei OTA eine separate Passwortphrase mit mindestens zwölf Zeichen setzen. Ohne vollständige lokale Konfiguration bleibt OTA deaktiviert; Telnet-Diagnose ist standardmäßig aus. Eine Null-MAC sendet nicht; leere LoRa-Aktionswörter lösen nichts aus.
-5. Board-Pinbelegung und Funkfrequenz vor dem Aufspielen prüfen.
-
-## Entwicklungszweige
-
-- `Test1` – Standardzweig
-
-Die Zweige enthalten unterschiedliche Hardware- und Versuchsstände.
+1. `sketches/relay_test/relay_test.ino` mit ESP32-Arduino-Core **2.0.17** öffnen.
+   WiFi und ArduinoOTA sind im Core enthalten; zusätzliche Bibliotheken sind
+   nicht erforderlich.
+2. Neben dem Sketch `credentials.example.h` nach `credentials.h` kopieren.
+   `mySSID`, `myPASSWORD` und ein separates `myOTAPASSWORD` mit mindestens
+   zwölf Zeichen eintragen.
+3. Das Board zunächst über USB programmieren. Im seriellen Monitor mit
+   **9600 Baud** erscheinen Netzwerkstatus und die Testphasen line1/line2.
+4. Die Ausgangsfolge startet nach dem WLAN-Verbindungsaufbau. Bei leerer SSID
+   bleibt OTA deaktiviert, der Ausgangstest läuft trotzdem; mit falschen
+   WLAN-Daten wartet die Verbindung und der Sketch startet erneut.
+5. Für spätere Updates den Netzwerkport `Relay1-<Suffix>` in der Arduino-IDE
+   wählen und das OTA-Passwort verwenden. Der Suffix wird aus der Gerätekennung
+   gebildet. HIGH/LOW vor dem Anschluss einer Last mit der Relaislogik abgleichen.
 
 ## Datenschutz und Änderungen
 
